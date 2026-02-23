@@ -1,2 +1,11 @@
 /node_modules
 .env
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+uploads/
+/uploads
+frontend/public/images/
+frontend/src/assets/images/

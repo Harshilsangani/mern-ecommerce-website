@@ -1,13 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background: #0f0f10;
-  color: #fff;
+@layer base {
+  body {
+    @apply bg-background text-white font-sans antialiased overflow-x-hidden;
+    /* subtle background noise or gradient can be added here */
+    background-image: 
+      radial-gradient(at 0% 0%, hsla(330, 81%, 60%, 0.15) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, hsla(262, 83%, 58%, 0.15) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  /* Custom scrollbar for webkit */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-pink-600 rounded-full;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/5 backdrop-blur-lg border border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)];
+  }
 }
 
 input,
 textarea {
-  color: #000;
+  @apply text-white bg-transparent border-white/20 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition-all;
 }

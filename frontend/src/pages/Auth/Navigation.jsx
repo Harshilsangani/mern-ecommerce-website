@@ -1,33 +1,37 @@
 import { useState } from "react";
-import {
-  AiOutlineHome,
-  AiOutlineShopping,
-  AiOutlineLogin,
-  AiOutlineUserAdd,
-  AiOutlineShoppingCart,
-} from "react-icons/ai";
-import { FaHeart } from "react-icons/fa";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
-import "./Navigation.css";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useLogoutMutation } from "../../redux/api/usersApiSlice";
 import { logout } from "../../redux/features/auth/authSlice";
 import FavoritesCount from "../Products/FavoritesCount";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Home,
+  ShoppingBag,
+  ShoppingCart,
+  Heart,
+  LogIn,
+  UserPlus,
+  ChevronDown,
+  LayoutDashboard,
+  Box,
+  List,
+  ClipboardList,
+  Users,
+  User,
+  LogOut
+} from "lucide-react";
 
 const Navigation = () => {
   const { userInfo } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.cart);
 
+  const [isHovered, setIsHovered] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [showSidebar, setShowSidebar] = useState(false);
-
-  const toggleDropdown = () => {
-    setDropdownOpen(!dropdownOpen);
-  };
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [logoutApiCall] = useLogoutMutation();
 
@@ -41,179 +45,199 @@ const Navigation = () => {
     }
   };
 
+  const navItems = [
+    { name: "Home", path: "/", icon: <Home size={22} /> },
+    { name: "Shop", path: "/shop", icon: <ShoppingBag size={22} /> },
+    {
+      name: "Cart",
+      path: "/cart",
+      icon: <ShoppingCart size={22} />,
+      badge: cartItems.length > 0 ? cartItems.reduce((a, c) => a + c.qty, 0) : null
+    },
+    {
+      name: "Favorites",
+      path: "/favorite",
+      icon: <Heart size={22} />,
+      customBadge: <FavoritesCount />
+    },
+  ];
+
   return (
-    <div
-      style={{ zIndex: 9999 }}
-      className={`${
-        showSidebar ? "hidden" : "flex"
-      } xl:flex lg:flex md:hidden sm:hidden flex-col justify-between p-4 text-white bg-[#000] w-[4%] hover:w-[15%] h-[100vh]  fixed `}
-      id="navigation-container"
+    <motion.div
+      initial={{ width: "80px" }}
+      animate={{ width: isHovered ? "250px" : "80px" }}
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => { setIsHovered(false); setDropdownOpen(false); }}
+      className="fixed left-0 top-0 h-screen z-50 glass border-r border-white/10 flex flex-col justify-between py-8 transition-all duration-300 ease-out hidden md:flex"
+      style={{
+        background: "linear-gradient(180deg, rgba(20,20,25,0.8) 0%, rgba(10,10,15,0.9) 100%)",
+        backdropFilter: "blur(20px)"
+      }}
     >
-      <div className="flex flex-col justify-center space-y-4">
-        <Link
-          to="/"
-          className="flex items-center transition-transform transform hover:translate-x-2"
-        >
-          <AiOutlineHome className="mr-2 mt-[3rem]" size={26} />
-          <span className="hidden nav-item-name mt-[3rem]">HOME</span>{" "}
-        </Link>
-
-        <Link
-          to="/shop"
-          className="flex items-center transition-transform transform hover:translate-x-2"
-        >
-          <AiOutlineShopping className="mr-2 mt-[3rem]" size={26} />
-          <span className="hidden nav-item-name mt-[3rem]">SHOP</span>{" "}
-        </Link>
-
-        <Link to="/cart" className="flex relative">
-          <div className="flex items-center transition-transform transform hover:translate-x-2">
-            <AiOutlineShoppingCart className="mt-[3rem] mr-2" size={26} />
-            <span className="hidden nav-item-name mt-[3rem]">Cart</span>{" "}
+      <div className="flex flex-col space-y-4 px-4 w-full overflow-hidden">
+        {/* Logo Section */}
+        <div className="flex items-center mb-6 pl-1 h-12 mt-4">
+          <div className="min-w-[40px] w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 to-purple-500 flex items-center justify-center shadow-lg shadow-pink-500/20 shrink-0">
+            <span className="text-white font-bold text-xl">E.</span>
           </div>
-
-          <div className="absolute top-9">
-            {cartItems.length > 0 && (
-              <span>
-                <span className="px-1 py-0 text-sm text-white bg-pink-500 rounded-full">
-                  {cartItems.reduce((a, c) => a + c.qty, 0)}
+          <AnimatePresence>
+            {isHovered && (
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                className="ml-4 whitespace-nowrap overflow-hidden origin-left"
+              >
+                <span className="text-2xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
+                  Store<span className="text-pink-500">.</span>
                 </span>
-              </span>
+              </motion.div>
             )}
-          </div>
-        </Link>
+          </AnimatePresence>
+        </div>
 
-        <Link to="/favorite" className="flex relative">
-          <div className="flex justify-center items-center transition-transform transform hover:translate-x-2">
-            <FaHeart className="mt-[3rem] mr-2" size={20} />
-            <span className="hidden nav-item-name mt-[3rem]">
-              Favorites
-            </span>{" "}
-            <FavoritesCount />
-          </div>
-        </Link>
+        {navItems.map((item) => {
+          const isActive = location.pathname === item.path;
+          return (
+            <Link key={item.name} to={item.path}>
+              <motion.div
+                whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.1)" }}
+                whileTap={{ scale: 0.95 }}
+                className={`flex items-center p-3 rounded-xl transition-colors relative ${isActive ? 'bg-white/10 text-pink-400' : 'text-gray-400 hover:text-white'}`}
+              >
+                <div className="min-w-[24px] flex justify-center">
+                  {item.icon}
+                </div>
+
+                <AnimatePresence>
+                  {isHovered && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      className="ml-4 font-medium whitespace-nowrap"
+                    >
+                      {item.name}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+
+                {/* Badges */}
+                {item.badge && (
+                  <div className={`absolute ${isHovered ? 'right-4 top-1/2 -translate-y-1/2' : 'top-1 right-1'} bg-pink-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full`}>
+                    {item.badge}
+                  </div>
+                )}
+                {item.customBadge && (
+                  <div className={`absolute ${isHovered ? 'right-4 top-1/2 -translate-y-1/2' : 'top-1 right-1'}`}>
+                    {item.customBadge}
+                  </div>
+                )}
+
+                {/* Active Indicator */}
+                {isActive && (
+                  <motion.div
+                    layoutId="activeNavIndicator"
+                    className="absolute left-0 w-1 h-8 bg-pink-500 rounded-r-full"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+              </motion.div>
+            </Link>
+          );
+        })}
       </div>
 
-      <div className="relative">
-        <button
-          onClick={toggleDropdown}
-          className="flex items-center text-gray-800 focus:outline-none"
-        >
-          {userInfo ? (
-            <span className="text-white">{userInfo.username}</span>
-          ) : (
-            <></>
-          )}
-          {userInfo && (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className={`h-4 w-4 ml-1 ${
-                dropdownOpen ? "transform rotate-180" : ""
-              }`}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="white"
+      <div className="px-4 relative">
+        {userInfo ? (
+          <div className="flex flex-col relative pt-4 border-t border-white/10">
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setDropdownOpen(!dropdownOpen)}
+              className="flex items-center p-3 rounded-xl hover:bg-white/5 text-gray-300 transition-colors w-full"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d={dropdownOpen ? "M5 15l7-7 7 7" : "M19 9l-7 7-7-7"}
-              />
-            </svg>
-          )}
-        </button>
+              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                {userInfo.username.charAt(0).toUpperCase()}
+              </div>
 
-        {dropdownOpen && userInfo && (
-          <ul
-            className={`absolute right-0 mt-2 mr-14 space-y-2 bg-white text-gray-600 ${
-              !userInfo.isAdmin ? "-top-20" : "-top-80"
-            } `}
-          >
-            {userInfo.isAdmin && (
-              <>
-                <li>
-                  <Link
-                    to="/admin/dashboard"
-                    className="block px-4 py-2 hover:bg-gray-100"
-                  >
-                    Dashboard
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/admin/productlist"
-                    className="block px-4 py-2 hover:bg-gray-100"
-                  >
-                    Products
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/admin/categorylist"
-                    className="block px-4 py-2 hover:bg-gray-100"
-                  >
-                    Category
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/admin/orderlist"
-                    className="block px-4 py-2 hover:bg-gray-100"
-                  >
-                    Orders
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/admin/userlist"
-                    className="block px-4 py-2 hover:bg-gray-100"
-                  >
-                    Users
-                  </Link>
-                </li>
-              </>
-            )}
+              <AnimatePresence>
+                {isHovered && (
+                  <>
+                    <motion.span
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="ml-3 font-medium whitespace-nowrap flex-1 text-left"
+                    >
+                      {userInfo.username}
+                    </motion.span>
+                    <motion.div
+                      animate={{ rotate: dropdownOpen ? 180 : 0 }}
+                    >
+                      <ChevronDown size={18} />
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </motion.button>
 
-            <li>
-              <Link to="/profile" className="block px-4 py-2 hover:bg-gray-100">
-                Profile
-              </Link>
-            </li>
-            <li>
-              <button
-                onClick={logoutHandler}
-                className="block w-full px-4 py-2 text-left hover:bg-gray-100"
+            <AnimatePresence>
+              {dropdownOpen && isHovered && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                  className="absolute bottom-16 left-4 right-4 bg-gray-900 border border-white/10 rounded-xl overflow-hidden shadow-2xl z-50 py-2"
+                >
+                  {userInfo.isAdmin && (
+                    <>
+                      <Link to="/admin/dashboard" className="flex items-center px-4 py-2 hover:bg-white/10 text-sm text-gray-300 hover:text-white transition-colors"><LayoutDashboard size={14} className="mr-2" /> Dashboard</Link>
+                      <Link to="/admin/productlist" className="flex items-center px-4 py-2 hover:bg-white/10 text-sm text-gray-300 hover:text-white transition-colors"><Box size={14} className="mr-2" /> Products</Link>
+                      <Link to="/admin/categorylist" className="flex items-center px-4 py-2 hover:bg-white/10 text-sm text-gray-300 hover:text-white transition-colors"><List size={14} className="mr-2" /> Categories</Link>
+                      <Link to="/admin/orderlist" className="flex items-center px-4 py-2 hover:bg-white/10 text-sm text-gray-300 hover:text-white transition-colors"><ClipboardList size={14} className="mr-2" /> Orders</Link>
+                      <Link to="/admin/userlist" className="flex items-center px-4 py-2 hover:bg-white/10 text-sm text-gray-300 hover:text-white transition-colors"><Users size={14} className="mr-2" /> Users</Link>
+                      <div className="h-px bg-white/10 my-1 mx-2" />
+                    </>
+                  )}
+                  <Link to="/profile" className="flex items-center px-4 py-2 hover:bg-white/10 text-sm text-gray-300 hover:text-white transition-colors"><User size={14} className="mr-2" /> Profile</Link>
+                  <button onClick={logoutHandler} className="w-full text-left flex items-center px-4 py-2 hover:bg-pink-500/20 text-sm text-pink-400 hover:text-pink-300 transition-colors"><LogOut size={14} className="mr-2" /> Logout</button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        ) : (
+          <div className="flex flex-col space-y-2 pt-4 border-t border-white/10">
+            <Link to="/login">
+              <motion.div
+                whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.1)" }}
+                whileTap={{ scale: 0.95 }}
+                className="flex items-center p-3 rounded-xl text-gray-400 hover:text-white transition-colors"
               >
-                Logout
-              </button>
-            </li>
-          </ul>
-        )}
-        {!userInfo && (
-          <ul>
-            <li>
-              <Link
-                to="/login"
-                className="flex items-center mt-5 transition-transform transform hover:translate-x-2"
+                <div className="min-w-[24px] flex justify-center"><LogIn size={22} /></div>
+                <AnimatePresence>
+                  {isHovered && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="ml-4 font-medium whitespace-nowrap">Login</motion.span>}
+                </AnimatePresence>
+              </motion.div>
+            </Link>
+            <Link to="/register">
+              <motion.div
+                whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.1)" }}
+                whileTap={{ scale: 0.95 }}
+                className="flex items-center p-3 rounded-xl text-gray-400 hover:text-white transition-colors"
               >
-                <AiOutlineLogin className="mr-2 mt-[4px]" size={26} />
-                <span className="hidden nav-item-name">LOGIN</span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/register"
-                className="flex items-center mt-5 transition-transform transform hover:translate-x-2"
-              >
-                <AiOutlineUserAdd size={26} />
-                <span className="hidden nav-item-name">REGISTER</span>
-              </Link>
-            </li>
-          </ul>
+                <div className="min-w-[24px] flex justify-center"><UserPlus size={22} /></div>
+                <AnimatePresence>
+                  {isHovered && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="ml-4 font-medium whitespace-nowrap">Register</motion.span>}
+                </AnimatePresence>
+              </motion.div>
+            </Link>
+          </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 
